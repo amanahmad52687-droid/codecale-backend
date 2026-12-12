@@ -1,0 +1,35 @@
+{
+  "version": "2026.1",
+  "standards": {
+    "pro2026": {
+      "title": "2026 Pro Standard",
+      "rules": [
+        "Use explicit type hints (PEP 484 / modern list[str], dict[str, Any]) on functions and key variables.",
+        "Encapsulate logic in small, single-responsibility functions with a clear `main() -> None` entrypoint.",
+        "Guard execution with `if __name__ == '__main__':` so the module is safely importable.",
+        "Prefer f-strings and safe string handling; strictly avoid `eval()` or unsafe dynamic execution."
+      ],
+      "normal_vs_pro_note": "A normal/beginner script often uses loose top-level `print()` calls without types or entry guards, whereas a 2026 professional script structures functions cleanly, types inputs/outputs, and keeps execution modular."
+    },
+    "classic": {
+      "title": "Classic Simple",
+      "rules": [
+        "Keep output direct, minimal, and easy to read for quick testing.",
+        "Escape text safely so special characters or quotes never break syntax."
+      ],
+      "normal_vs_pro_note": "Classic Simple focuses on fast, zero-boilerplate output, while Pro Standard adds maintainability and strict typing for larger projects."
+    }
+  },
+  "patterns": {
+    "greeting": {
+      "triggers": ["hello", "hi", "hey", "हेलो", "नमस्ते"],
+      "pro_template": "def greet(target: str = \"World\") -> str:\n    return f\"Hello, {target}!\"\n\n\ndef main() -> None:\n    print(greet(\"Python\"))\n\n\nif __name__ == \"__main__\":\n    main()",
+      "classic_template": "print(\"Hello\")"
+    },
+    "multiline_verse": {
+      "min_lines": 2,
+      "pro_template_hint": "Use a typed `list[str]` container and a dedicated `print_verse(verses: list[str]) -> None` helper.",
+      "classic_template_hint": "Print each line cleanly in sequence."
+    }
+  }
+}
