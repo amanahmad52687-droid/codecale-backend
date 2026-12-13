@@ -12,7 +12,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "https://genuine-selfie-19b08e.netlify.app"}})
+CORS(app, resources={r"/*": {"origins": ["https://genuine-selfie-19b08e.netlify.app", "http://127.0.0.1:3000"]}})
 # ---------------- AUTH & MAIL CONFIG (INGREDIENTS) ----------------
 MAIL_PROVIDER = os.getenv("MAIL_PROVIDER", "gmail").strip().lower()
 MAIL_FROM = os.getenv("MAIL_FROM", "your_email@gmail.com").strip()
