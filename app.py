@@ -3,7 +3,15 @@ import os
 from pathlib import Path
 from flask import Flask, request, jsonify, send_from_directory
 from google import genai
+from flask_cors import CORS
+CORS(app, resources={r"/*": {"origins": "*"}})
 
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
 app = Flask(__name__, static_folder=".", static_url_path="")
 
 DICT_PATH = Path(__file__).with_name("python_2026_dictionary.json")
