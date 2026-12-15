@@ -8,11 +8,22 @@ import socket
 import time
 import urllib.request
 from email.message import EmailMessage
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": ["https://genuine-selfie-19b08e.netlify.app", "http://127.0.0.1:3000"]}})
+CORS(app, resources={r"/*": {"origins": "*"}})
+
+
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
+
+
 # ---------------- AUTH & MAIL CONFIG (INGREDIENTS) ----------------
 MAIL_PROVIDER = os.getenv("MAIL_PROVIDER", "gmail").strip().lower()
 MAIL_FROM = os.getenv("MAIL_FROM", "your_email@gmail.com").strip()
@@ -39,14 +50,6 @@ OUTBOX_LOG_PATH = os.getenv(
 ASSISTANT_NAME = os.getenv("ASSISTANT_NAME", "Jarvis").strip()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/free").strip()
-
-
-@app.after_request
-def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-    return response
 
 
 class ProxyUtilize:
@@ -81,7 +84,9 @@ class ProxyUtilize:
         if not self.outbox_path:
             return
         try:
-            os.makedirs(os.path.dirname(self.outbox_path), exist_ok=True)
+            parent_dir = os.path.dirname(self.outbox_path)
+            if parent_dir:
+                os.makedirs(parent_dir, exist_ok=True)
             entry = {
                 "ts": int(time.time()),
                 "email": email,
@@ -274,7 +279,6 @@ def verify_token():
     sig = str(data.get("sig", "")).strip()
 
     if not email or not code or not expires_at or not sig:
-    
         return jsonify({"ok": False, "error": "Missing verification fields"}), 400
 
     if int(time.time()) > expires_at:
